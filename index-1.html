@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Andy - 14 de Diciembre</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ede7f6 0%, #d1c4e9 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .hearts-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .falling-heart {
+            position: fixed;
+            top: -40px;
+            pointer-events: none;
+            user-select: none;
+            animation: fallHeart linear forwards;
+        }
+
+        @keyframes fallHeart {
+            0% {
+                transform: translateY(-40px) translateX(0) rotate(0deg);
+                opacity: 0.95;
+            }
+            50% {
+                transform: translateY(50vh) translateX(18px) rotate(12deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(105vh) translateX(-18px) rotate(-12deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .envelope-wrapper {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(123, 31, 162, 0.16);
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.5s ease;
+            border: 2px solid #ede7f6;
+        }
+
+        .envelope-wrapper.hidden {
+            display: none;
+        }
+
+        .seal {
+            width: 84px;
+            height: 84px;
+            background: linear-gradient(135deg, #7b1fa2, #4a148c);
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 32px;
+            font-family: 'Dancing Script', cursive;
+            box-shadow: 0 6px 15px rgba(123, 31, 162, 0.32);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+            border: 3px solid #d1c4e9;
+        }
+
+        .seal:hover {
+            transform: scale(1.1);
+        }
+
+        .seal img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .envelope-wrapper h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #4a148c;
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .envelope-wrapper p {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn-open {
+            background: linear-gradient(135deg, #7b1fa2, #4a148c);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(123, 31, 162, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-open:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(123, 31, 162, 0.6);
+        }
+
+        .card-wrapper {
+            display: none;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(74, 20, 140, 0.12);
+            padding: 40px;
+            position: relative;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            border: 1px solid #d1c4e9;
+        }
+
+        .card-wrapper.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .date-badge {
+            background: #ede7f6;
+            color: #4a148c;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .photo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .photo-container img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #d1c4e9;
+            box-shadow: 0 6px 15px rgba(123, 31, 162, 0.22);
+        }
+
+        .card-content h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #4a148c;
+            font-size: 38px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .card-content p {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 18px;
+            text-align: justify;
+        }
+
+        .poem-block {
+            background: #f8f5fc;
+            border-left: 4px solid #7b1fa2;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            color: #555;
+            line-height: 1.75;
+        }
+
+        .gift-section {
+            margin-top: 25px;
+            background: #f8f5fc;
+            border: 1px dashed #b39ddb;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .gift-box {
+            font-size: 56px;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            user-select: none;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.12) rotate(-4deg);
+        }
+
+        .gift-text {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #4a148c;
+            font-weight: 500;
+        }
+
+        .gift-reveal {
+            display: none;
+            margin-top: 16px;
+            animation: aparecerRegalo 0.5s ease;
+        }
+
+        .gift-reveal.opened {
+            display: block;
+        }
+
+        .gift-reveal img {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 14px;
+            border: 3px solid #d1c4e9;
+            box-shadow: 0 8px 20px rgba(123, 31, 162, 0.22);
+        }
+
+        @keyframes aparecerRegalo {
+            from {
+                opacity: 0;
+                transform: scale(0.88) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            background: #d1c4e9;
+            color: #4a148c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #7b1fa2;
+            color: white;
+        }
+
+        .btn-close {
+            background: #eee;
+            color: #666;
+        }
+
+        .btn-close:hover {
+            background: #ccc;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="hearts-container"></div>
+
+    <audio id="bg-music" src="C1.mp3" preload="auto" loop></audio>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="envelope">
+            <!-- Cambia "sello.jpg" por el nombre de la foto que quieras en el círculo -->
+            <div class="seal" onclick="openCard()">
+                <img src="I4.jpg" alt="Sello para Andy">
+            </div>
+            <h1>Para: Andy</h1>
+            <p>Tienes una carta esperándote con una sorpresa especial...</p>
+            <button class="btn-open" onclick="openCard()">Abrir Carta 💌</button>
+        </div>
+
+        <div class="card-wrapper" id="card">
+            <div class="date-badge">14 de Diciembre</div>
+
+            <div class="photo-container">
+                <img src="I3.jpg" alt="Andy">
+            </div>
+
+            <div class="card-content" id="card-text-container">
+                <h2 data-typewriter="Querida Andy: 💖"></h2>
+
+                <p data-typewriter="Hoy, en este día tan especial, quiero felicitarte de todo corazón por tu graduación. 🎓 Me alegra muchísimo ver que estás cumpliendo tus sueños y alcanzando cada una de las metas que te propones. ✨"></p>
+
+                <p data-typewriter="Estos meses jugando y platicando han sido de los mejores momentos; no sabes cuánto lo he disfrutado junto a ti. 🎮💬 A lo mejor no pude estar en tu graduación, pero espero que este pequeño detalle sirva, aunque hubiera preferido estar a tu lado para aplaudir y gritar de emoción cuando recibieras tu diploma de maestra. 🏫🎉"></p>
+
+                <p data-typewriter='A lo mejor no soy muy bueno para escribir cartas o decir cosas bonitas, pero tú me enseñaste a hacerlo, y te agradezco mucho. 🙈 Me daba pena decirte "te amo", pero poco a poco me voy quitando la pena. ❤️'></p>
+
+                <p data-typewriter="Realmente me gustas mucho; eres el amor de mi vida y la mujer más bonita. 🌹 Amo tu linda voz —aunque luego te enojas 😤, pero siendo sincero me gusta porque así te tengo que contentar 🤭— y amo tu personalidad. ✨"></p>
+
+                <div class="poem-block" data-typewriter="Y como bien dicen, es que te quiero ver brillar, te quiero ver suspirar, te quiero ver reír, vacilar. 🌌 A pesar de lo que los demás puedan pensar, pon a volar tu imaginación; te quiero ver soñar y triunfar. 🚀 Es que te quiero ver feliz, te quiero ver sonreír, te quiero ver surgir, descubrir, conseguir. Yo te quiero ver surfeando el espacio y el tiempo, con el ejemplo del viento, hasta el último aliento. 🍃"></div>
+
+                <p data-typewriter="Esperaré esos meses para al fin conocerte en persona y para que ahora sí pueda darte muchos besos y abrazos. ✈️🤗 Si es posible, contaré cada día que pase. ⏳"></p>
+
+                <p data-typewriter="Quiero que sepas que estoy súper orgulloso de ti y que siempre estaré aquí para apoyarte en cada paso que des, porque te amo. 👩‍🏫💕"></p>
+            </div>
+
+            <div class="gift-section">
+                <div class="gift-box" id="gift-box" onclick="abrirRegalo()">🎁</div>
+                <div class="gift-text" id="gift-text">Toca el regalo para abrirlo</div>
+                <div class="gift-reveal" id="gift-reveal">
+                    <img src="I2.jpg" alt="Sorpresa para Andy">
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button class="action-btn" onclick="mostrarTextoCompleto()">⚡ Mostrar Todo</button>
+                <button class="action-btn" onclick="triggerConfetti()">🎉 Lanzar Confeti</button>
+                <button class="action-btn" onclick="copyCardText()">📋 Copiar Carta</button>
+                <button class="action-btn btn-close" onclick="closeCard()">🔒 Cerrar Sobre</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let animacionId = 0;
+        let intervaloCorazones = null;
+        const emojisCorazon = ['💖', '💕', '💗', '💓', '❤️', '🌹'];
+
+        function abrirRegalo() {
+            const giftBox = document.getElementById('gift-box');
+            const giftText = document.getElementById('gift-text');
+            const giftReveal = document.getElementById('gift-reveal');
+
+            giftBox.textContent = '❤️';
+            giftText.textContent = '¡Te amooooooooo!';
+            giftReveal.classList.add('opened');
+            triggerConfetti();
+        }
+
+        function reiniciarRegalo() {
+            const giftBox = document.getElementById('gift-box');
+            const giftText = document.getElementById('gift-text');
+            const giftReveal = document.getElementById('gift-reveal');
+
+            giftBox.textContent = '🎁';
+            giftText.textContent = 'Toca para abrirlo';
+            giftReveal.classList.remove('opened');
+        }
+
+        function crearCorazon() {
+            const container = document.getElementById('hearts-container');
+            if (!container) return;
+
+            const corazon = document.createElement('span');
+            corazon.className = 'falling-heart';
+            corazon.textContent = emojisCorazon[Math.floor(Math.random() * emojisCorazon.length)];
+            corazon.style.left = Math.random() * 100 + 'vw';
+            corazon.style.fontSize = (18 + Math.random() * 18) + 'px';
+
+            const duracion = 4 + Math.random() * 4;
+            corazon.style.animationDuration = duracion + 's';
+
+            container.appendChild(corazon);
+
+            setTimeout(() => {
+                corazon.remove();
+            }, duracion * 1000);
+        }
+
+        function iniciarLluviaCorazones() {
+            detenerLluviaCorazones();
+            for (let i = 0; i < 8; i++) {
+                setTimeout(crearCorazon, i * 180);
+            }
+            intervaloCorazones = setInterval(crearCorazon, 450);
+        }
+
+        function detenerLluviaCorazones() {
+            if (intervaloCorazones) {
+                clearInterval(intervaloCorazones);
+                intervaloCorazones = null;
+            }
+            const container = document.getElementById('hearts-container');
+            if (container) {
+                container.innerHTML = '';
+            }
+        }
+
+        function limpiarCartaAnimada() {
+            const elementos = document.querySelectorAll('#card [data-typewriter]');
+            elementos.forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        function mostrarTextoCompleto() {
+            animacionId++;
+            const elementos = document.querySelectorAll('#card [data-typewriter]');
+            elementos.forEach(el => {
+                el.textContent = el.getAttribute('data-typewriter') || '';
+            });
+        }
+
+        function escribirElemento(elemento, velocidad, idEjecucion) {
+            return new Promise(resolve => {
+                const caracteres = Array.from(elemento.getAttribute('data-typewriter') || '');
+                let indice = 0;
+                elemento.textContent = '';
+
+                function siguienteCaracter() {
+                    if (idEjecucion !== animacionId) {
+                        resolve();
+                        return;
+                    }
+
+                    if (indice < caracteres.length) {
+                        elemento.textContent += caracteres[indice];
+                        indice++;
+                        setTimeout(siguienteCaracter, velocidad);
+                    } else {
+                        resolve();
+                    }
+                }
+
+                siguienteCaracter();
+            });
+        }
+
+        async function iniciarEscrituraCarta() {
+            animacionId++;
+            const idActual = animacionId;
+            limpiarCartaAnimada();
+
+            const elementos = document.querySelectorAll('#card [data-typewriter]');
+            for (const elemento of elementos) {
+                if (idActual !== animacionId) return;
+                await escribirElemento(elemento, 22, idActual);
+            }
+        }
+
+        function openCard() {
+            const envelope = document.getElementById('envelope');
+            const card = document.getElementById('card');
+            const music = document.getElementById('bg-music');
+
+            envelope.classList.add('hidden');
+            card.classList.add('visible');
+
+            music.play().catch(() => {
+                console.log("Reproducción automática bloqueada por el navegador.");
+            });
+
+            triggerConfetti();
+            iniciarLluviaCorazones();
+            iniciarEscrituraCarta();
+        }
+
+        function closeCard() {
+            animacionId++;
+            const envelope = document.getElementById('envelope');
+            const card = document.getElementById('card');
+            const music = document.getElementById('bg-music');
+
+            card.classList.remove('visible');
+            envelope.classList.remove('hidden');
+            detenerLluviaCorazones();
+            limpiarCartaAnimada();
+            reiniciarRegalo();
+
+            music.pause();
+            music.currentTime = 0;
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#7b1fa2', '#d1c4e9', '#4a148c', '#ab47bc']
+            });
+        }
+
+        function copyCardText() {
+            const elementos = Array.from(document.querySelectorAll('#card [data-typewriter]'));
+            const textToCopy = elementos
+                .map(el => el.getAttribute('data-typewriter') || '')
+                .filter(Boolean)
+                .join('\n\n');
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('¡Carta copiada al portapapeles con éxito! 📋✨');
+            });
+        }
+    </script>
+</body>
+</html>
